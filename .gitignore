@@ -1,0 +1,8 @@
+build/
+node_modules/
+*.keystore
+.DS_Store
+*.apk
+*.zip
+.gradle/
+*.idsig

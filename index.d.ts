@@ -1,0 +1,22 @@
+export type ScanResult = {
+ raw: string;
+ groups: string[];
+ status: 'review' | 'partial' | 'unreadable';
+ layout: 'US' | 'CA' | 'IN' | null;
+ routingNumber?: string;
+ routingChecksumValid?: boolean;
+ cityCode?: string;
+ bankCode?: string;
+ branchCode?: string;
+ accountField?: string;
+ amountField?: string;
+ amountFieldINRPaise?: string;
+ chequeNumber?: string;
+ branchNumber?: string;
+ institutionNumber?: string;
+ transitNumber?: string;
+ accountNumber?: string;
+ micrCode?: string;
+ transactionCode?: string;
+};
+export function scanMICR(uri: string): Promise<ScanResult>;
