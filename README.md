@@ -98,8 +98,8 @@ The values above are an example of parser output, not proof that a routing numbe
 |---|---|---|
 | `raw` | string | Recognized line, including control symbols and inferred spaces. |
 | `groups` | string[] | Digit groups split around control symbols or spaces. Leading zeroes are preserved. |
-| `status` | `review` | `partial` | `unreadable` | Recognition and parsing status. See below. |
-| `layout` | `US` | `CA` | `IN` | `null` | Layout guessed by the heuristic parser. |
+| `status` | string | `review`, `partial`, or `unreadable`. See below. |
+| `layout` | string or null | `US`, `CA`, `IN`, or `null`, as guessed by the heuristic parser. |
 | `routingNumber` | string | US routing number when recognized. |
 | `routingChecksumValid` | boolean | Whether the US routing-number checksum arithmetic passes. This does not validate the cheque or account. |
 | `cityCode`, `bankCode`, `branchCode` | string | Components parsed from an Indian MICR code. |
@@ -160,7 +160,7 @@ The script creates `OpenMICR.apk` in the repository root. It requires:
 - Android SDK platform 36 and build tools 36.0.0
 - Android NDK 27.1.12297006
 - `zip`
-- `ANDROID_HOME` set to your Android SDK directory
+- Android SDK path set in `ANDROID_HOME`, or installed at `$HOME/Library/Android/sdk`
 
 To install on a connected device with Android Debug Bridge:
 
@@ -178,7 +178,7 @@ Run the repository test suite with Bash, Node.js 20 or later, and a C++17 compil
 npm test
 ```
 
-The suite covers the C++ recognition fixtures, layout and field parsing, and the JavaScript API wrapper. It does not replace testing in a React Native host app or on physical Android and iOS devices.
+The suite covers the C++ recognition fixtures, layout and field parsing, and the JavaScript API wrapper. The iOS module was compiled for the simulator; it was not exercised on a physical iOS device or inside an integrated React Native host during that build. Run device and host-app checks before release.
 
 ## Training and evaluation
 
@@ -190,7 +190,7 @@ npm test
 bash build-apk.sh
 ```
 
-The training script rasterizes fonts and validation strips, retrains the classifier, rewrites `cpp/weights.hpp`, prints benchmark results, and rebuilds three fictional demo images. On its first run, it downloads a pinned, checksum-verified GnuMICR training font. For offline retraining, stage `build/GnuMICR.ttf` using the revision and SHA-256 listed in [training/font-source.sh](training/font-source.sh). App builds and inference use the checked-in weights and do not fetch fonts.
+The training script rasterizes fonts and validation strips, retrains the classifier, rewrites `cpp/weights.hpp`, prints benchmark results, and rebuilds three fictional demo images. No dataset is bundled in the npm package. On its first run, it downloads a pinned, checksum-verified GnuMICR training font. For offline retraining, stage `build/GnuMICR.ttf` using the revision and SHA-256 listed in [training/font-source.sh](training/font-source.sh). App builds and inference use the checked-in weights and do not fetch fonts.
 
 The classifier is multinomial logistic regression trained with 1,200,000 synthetic digit draws from two E-13B fonts and two custom prototype sets. The generated samples vary resolution, ink spread, erosion, contrast, tilt, shear, and noise. Recognition uses adaptive thresholding, baseline fitting, and a retry for tilted bands.
 
