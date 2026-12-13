@@ -1,223 +1,162 @@
 # react-native-check-scan-micr
 
-Free offline check scanner for React Native. No license key. No yearly fee. No time limit.
+**Read the MICR line from a cheque photo on Android and iOS, entirely on device.** Pass a local image URI to `scanMICR` to get the recognised line, digit groups and any fields the parser can identify.
 
-Scan a cheque photo and get the MICR line back as clean data. It reads the routing number, account number, and cheque number, fast and offline on the phone.
+[Quick start](#quick-start) · [API](#api) · [Cheque formats](#cheque-formats) · [Troubleshooting](#troubleshooting) · [Android demo](#android-demo) · [Releases](https://github.com/Roshankrsoni/react-native-check-scan-micr/releases)
 
-This library does one service only: check scanning with MICR. It does that one service well.
+The library reads the printed characters along the bottom of a cheque using a shared C++ engine. It requires no API key, network connection or model download at runtime. Your app supplies the photo and controls the review screen. The [Android demo](#android-demo) includes a camera and photo picker.
 
-## The better choice for MICR check scanning
+> **Review every result.** A readable line or a valid routing checksum cannot establish that a cheque is genuine or that an account exists. The scanner does not read handwriting, signatures or the amount written on the cheque.
 
-Scanbot Check Scanner is the MICR service from Scanbot. It is a good service, but it is paid, it needs a license, and it is one module inside a large paid SDK.
+## Quick start
 
-This library is built only for MICR check scanning. No extra modules. No license. No fee. Just scan and get your result.
-
-| MICR check scanning only | react-native-check-scan-micr | Scanbot Check Scanner |
-|---|---|---|
-| Price | Free, MIT license, free forever | Paid, commercial license. Pricing on request, generally from $2,500 a year |
-| License key | None needed, ever | Needed for full use |
-| Time limit | None. Scan as much as you want, for as long as you want | Without a license it stops after 60 seconds per app session. 7 day trial license available |
-| Works offline | Yes, fully on the device, nothing sent to a server | Yes, fully on the device |
-| What it does | MICR check scanning only, purpose built | MICR check scanning, as one module in a large SDK |
-| Check formats | US, Canada, India, with deep parsing for each | US, Canada, France, Australia, India, Israel, Kuwait, UAE |
-| US routing check | Yes, routing checksum check built in | Reads routing number |
-| India MICR parsing | Yes, 9 digit MICR code, city code, bank code, branch code, account field, transaction code, amount field | Reads MICR data for India |
-| Canada parsing | Yes, branch number, institution number, transit number, account number | Reads MICR data for Canada |
-| Setup | One function: scanMICR(imageUri) | Full SDK setup with license and config |
-| Size and focus | Light, small, one job only | Large SDK with many scan types |
-| Platforms | React Native, Android and iOS | React Native, Flutter, native, web, and more |
-
-Why this library wins for MICR:
-
-- Free beats paid. You pay $0, not $2,500 a year, for the same core job: read a MICR line from a cheque.
-- No license beats a license. You install it and scan. No key, no sales call, no 60 second limit, no trial expiry.
-- Focus beats size. Scanbot has to serve documents, barcodes, MRZ, and more. This library serves MICR only, so all of its engine is built for MICR characters.
-- Simple beats heavy. One import, one function, one result. No large SDK to learn and maintain.
-- Deep parsing beats basic reading. It does not just return digits. It splits the line into groups, checks the US routing checksum, and parses Indian and Canadian fields in detail.
-
-## What it reads
-
-It reads E-13B MICR characters from a local cheque photo.
-
-Supported layouts:
-
-- US: routing number with checksum check, account number, cheque number
-- Canada: 5 digit branch number, 3 digit institution number, transit number, account number
-- India: 9 digit MICR code with city code, bank code, and branch code, plus account field, transaction code, and amount field
-
-It returns raw text, digit groups, status, and layout. Status is review, partial, or unreadable. A question mark marks an uncertain glyph.
-
-It does not check if a cheque or account is real. Always compare the result with the photo and confirm it through a trusted banking workflow. Do not use this library alone to authorise payments.
-
-## Built for high accuracy on MICR
-
-This engine is built only for MICR, not for general text. It uses a shared C++ recognition engine with native Android and iOS bridges. The classifier was trained with 1,200,000 synthetic digit draws from two E-13B fonts and two custom prototype sets. Recognition uses adaptive thresholding, baseline fitting, and a retry for tilted bands.
-
-Version 0.4.1 adds a second shape check for ambiguous 2 and 5 glyphs, an extra threshold retry for uncertain lines, and filtering for guide marks below the baseline.
-
-Synthetic test, version 0.4.1: 30 fresh synthetic sources, each rendered in 7 scenes, scored 30 out of 30 in every scene: clean, slanted, exposure gradient, mild blur, gradient with tilt blur and noise, 65 percent size with rotation and clutter, and 48 percent size with rotation and clutter.
-
-These are synthetic results. They do not support a real world accuracy claim. They exclude field assignment and camera capture. Test it on your own authorised cheque photos, split by device and bank, and review every result. That is the fair test for any MICR scanner, including Scanbot.
-
-## Install
+Use React Native 0.76 or later with Android API 28+ or iOS 15.1+. The Android library compiles against SDK 36 and uses CMake and the NDK. Expo projects need a development build with the native module included. Expo Go cannot load it.
 
 ```sh
 npm install react-native-check-scan-micr
 ```
 
-This package uses a native module. Expo Go cannot load it. After install, rebuild your native Android and iOS apps.
-
-For iOS:
+For iOS, install the native dependencies from your project root.
 
 ```sh
-cd ios
-pod install
-cd ..
-npx react-native run-ios
+(cd ios && pod install)
 ```
 
-For Android:
+Rebuild the app for your target platform after installing or upgrading the package. Reloading JavaScript alone leaves the previous native module in place.
 
-```sh
-npx react-native run-android
-```
+### Scan a photo
 
-Requirements: React Native 0.76 or later, Android API 28 or later, iOS 15.1 or later.
-
-## Use it
-
-Pass a local image URI to scanMICR:
+Call this function with the URI returned by your camera or image picker. The example distinguishes an unreadable photo from a failure to open the file.
 
 ```js
 import { scanMICR } from 'react-native-check-scan-micr';
 
-try {
-  const result = await scanMICR(imageUri);
-  console.log(result.raw);
-  console.log(result.layout, result.status);
-  console.log(result.routingNumber, result.accountNumber);
-} catch (error) {
-  console.error('MICR scan failed:', error);
+export async function readCheque(uri) {
+  try {
+    const result = await scanMICR(uri);
+
+    if (result.status === 'unreadable') {
+      return { screen: 'retake', message: result.message ?? 'No MICR code found' };
+    }
+
+    // Keep partial reads available for manual correction.
+    return { screen: 'review', result };
+  } catch (error) {
+    if (error.code === 'E_IMAGE') {
+      return { screen: 'choosePhoto', message: 'Please select a readable local photo.' };
+    }
+    throw error;
+  }
 }
 ```
 
-Use a file:// URI on Android and iOS. Android also accepts a local content:// URI. Remote URLs are not accepted. Images are decoded locally and resized for scanning. Nothing is sent to a server.
+| Platform | Accepted input |
+| --- | --- |
+| Android | A readable `content://` or `file://` URI. Keep the read grant active until the scan finishes. |
+| iOS | A local `file:///` URI. Export Photos assets such as `ph://` references to a temporary file first. |
 
-Example result:
+For a plain filesystem path, use your filesystem library to obtain a file URI. Remote URLs and Base64 data strings are unsupported.
+
+## API
+
+```ts
+scanMICR(uri: string, checkType?: CheckType | 'auto'): Promise<ScanResult>
+```
+
+The default is `'auto'`. If your app knows the country, pass its profile as the second argument, for example `await scanMICR(uri, 'AUSCheck')`. A selected profile guides parsing. It cannot recover missing digits or confirm the country of issue.
+
+### Example response
+
+This Canadian example comes from the [parser test fixtures](tests/api.test.js). Notice how the branch and account numbers retain their leading zeroes.
 
 ```json
 {
-  "raw": "T021000021T00341234U1234",
-  "groups": ["021000021", "00341234", "1234"],
+  "raw": "U854UT00428D934T009D158D2U",
+  "groups": ["854", "00428", "934", "009", "158", "2"],
   "status": "review",
-  "layout": "US",
-  "routingNumber": "021000021",
-  "routingChecksumValid": true,
-  "accountNumber": "00341234",
-  "chequeNumber": "1234"
+  "layout": "CA",
+  "chequeNumber": "854",
+  "branchNumber": "00428",
+  "institutionNumber": "934",
+  "transitNumber": "00428-934",
+  "accountNumber": "009-158-2",
+  "checkType": "CANCheck",
+  "layoutSource": "inferred"
 }
 ```
 
-This is example output, not proof that a routing number or account is valid.
+### Handling results
 
-### Result fields
+| `status` | Meaning | Recommended action |
+| --- | --- | --- |
+| `review` | The parser identified a familiar layout without flagging a known issue. | Show the photo and fields for confirmation. |
+| `partial` | Some characters or fields are uncertain, a checksum failed, or the profile is experimental. | Show the raw line and available fields. Allow correction or a rescan. |
+| `unreadable` | The scanner could not identify a usable MICR line. | Display `message` and offer another photo. |
 
-- raw: recognized line, with control symbols and inferred spaces
-- groups: digit groups split around control symbols or spaces. Leading zeroes are kept
-- status: review, partial, or unreadable
-- layout: US, CA, IN, AU, FR, IL, KW, AE, or null
-- routingNumber: US routing number when found
-- routingChecksumValid: true if the US routing checksum maths passes. This does not validate the cheque or account
-- cityCode, bankCode, branchCode: parts of an Indian MICR code
-- micrCode: Indian MICR code when found
-- accountField: Indian account field when found. It may not be complete
-- transactionCode: Indian transaction code when found
-- amountField, amountFieldINRPaise: amount fields when found
-- chequeNumber: cheque or serial number when found
-- branchNumber, institutionNumber, transitNumber: Canadian fields when found
-- accountNumber: account field when found. Its meaning depends on the layout
+Every response includes `raw`, `groups`, `status` and `layout`. The layout can be `null`. When available, `layoutSource` identifies whether the profile was `inferred` or `selected`. See the [TypeScript definitions](index.d.ts) for all optional fields.
 
-Fields other than raw, groups, status, and layout are optional. See index.d.ts for the full TypeScript types.
+In E-13B output, `T` means transit, `U` means on-us, `D` means dash and `A` means amount. A `?` marks an uncertain character. **Keep identifiers as strings** and preserve unknown characters. Removing a `?` can turn an incomplete account number into a plausible but incorrect one.
 
-Control symbols in raw use these tokens: T is Transit, A is Amount, U is On-us, D is Dash.
+## Cheque formats
 
-### Choosing a format
+Automatic detection covers common US, Canadian and Indian layouts. It also checks for a French CMC-7 line with three matching zones. Select the other profiles explicitly.
 
-Use `scanMICR(imageUri, 'AUSCheck')` to select a profile. The default is
-`auto`. Rebuild the native modules alongside the JS update because the
-readLine bridge signature changed. The new optional fields are documented
-in index.d.ts. A selected country is a hint supplied by the caller.
+| Country | `checkType` | `layout` | Fields the parser can return |
+| --- | --- | --- | --- |
+| United States | `USACheck` | `US` | `routingNumber`, `routingChecksumValid`, `accountNumber`, `chequeNumber` |
+| Canada | `CANCheck` | `CA` | `chequeNumber`, `branchNumber`, `institutionNumber`, `transitNumber`, `accountNumber` |
+| India | `INDCheck` | `IN` | `chequeNumber`, `micrCode`, `cityCode`, `bankCode`, `branchCode`, `accountField`, `transactionCode`, `amountFieldINRPaise` |
+| France | `FRACheck` | `FR` | `chequeNumber`, `bankZone`, `accountZone` |
+| Australia | `AUSCheck` | `AU` | `chequeNumber`, `bsb`, `accountNumber`, `transactionCode` |
+| Israel | `ISRCheck` | `IL` | `chequeNumber`, `bankCode`, `branchCode`, `accountNumber` |
+| Kuwait | `KWTCheck` | `KW` | `chequeNumber`, `sortCode`, `accountNumber` |
+| United Arab Emirates | `UAECheck` | `AE` | `chequeNumber`, `sortCode`, `accountNumber` |
 
-| Profile | Recognition scope |
-|---|---|
-| USACheck, CANCheck, INDCheck | Existing E-13B heuristics, automatic or selected |
-| FRACheck | Experimental CMC-7 for straight, high contrast 7 / 12 / 12 digit zones. Select France for partial reads. Spaces represent separators. |
-| AUSCheck | Select Australia for cheque, six-digit BSB, account and optional transaction code |
-| ISRCheck | Select Israel for a cheque, two-digit bank, three-digit branch and account in separate groups |
-| KWTCheck, UAECheck | Select the country for tentative serial, sort and account groups in that order |
+France, Australia, Israel, Kuwait and the UAE are **experimental**. Recognised lines for these profiles return `partial`. The French reader expects straight, high-contrast CMC-7 groups of 7, 12 and 12 digits. Kuwait and UAE parsing assumes cheque number, sort code and account number in that order. Bank layouts vary, and the profiles have no formal standards certification.
 
-The five experimental profiles return partial results. A matched length alone
-cannot establish a bank's field order. They have no measured real-world accuracy
-or formal standards certification. Reference materials include
-[AusPayNet MICR specifications](https://auspaynet.com.au/sites/default/files/2017-10/MICR%20Technical%20Specifications.pdf),
-[Bank of Israel clearing specifications](https://boi.org.il/media/hggbbc3r/513.pdf)
-and [Doubango CMC-7 examples](https://github.com/DoubangoTelecom/tesseractMICR/tree/master/datasets/cmc7).
+For India, `accountField` may contain only part of the account identifier. The optional `amountFieldINRPaise` comes from the encoded MICR line.
 
-## Demo
+## Troubleshooting
 
-Try it before you install it. The Android demo app has US, Canadian, and Indian sample images, camera capture, image picker, and an adjustable scan band.
+| Symptom | What to check |
+| --- | --- |
+| No MICR code found | Include the full printed line and the symbols at both ends. Keep the cheque level, in focus and free of glare. |
+| A small cheque in a large photo is missed | Crop excess background while keeping the entire line. Native decoders limit the longest edge to 2,400 pixels, so distant characters can lose detail. |
+| Correct digits but missing fields | Check `raw` and `groups`. Try the known country profile. An unexpected field order can prevent parsing. |
+| `E_IMAGE` | Confirm the file exists, the app can read it and the device can decode it. Reopen the picker if URI access has expired. |
+| `Expected a local image URI` | Pass the URI string itself, rather than the picker response object. |
+| `Unknown cheque format` | Use the exact case-sensitive profile name from the table or `'auto'`. |
+| `OpenMicr is missing` | Check native autolinking, install iOS pods if applicable and rebuild the app. |
 
-Download the demo APK from the v0.4.1 release:
-https://github.com/Roshankrsoni/react-native-check-scan-micr/releases/tag/v0.4.1
+## Android demo
 
-The demo asks for no internet permission. Use fictional samples only. Do not submit private cheque photos or customer account details.
+[Download a demo APK from GitHub Releases](https://github.com/Roshankrsoni/react-native-check-scan-micr/releases) or build one from the repository.
 
-## Version 0.5.3
+1. Choose a format or leave automatic detection enabled.
+2. Open the camera or choose a photo. The live guide displays **No MICR code found** after repeated misses. Flash and zoom depend on the device.
+3. Review the photo and highlighted JSON. Use the three actions to copy JSON, scan another cheque or adjust the scan area.
 
-The Android demo shows the full cheque above the JSON with Copy, Scan and Adjust controls below. History keeps JSON only. The reader checks short stems against adjacent transit blocks before accepting them as digits. When the initial E-13B scan finds no plausible line, it searches overlapping strips across the image. Small, blurred or rotated text can still require manual adjustment or a new photo.
+The Android demo keeps up to five JSON results in memory. History excludes photos. Clipboard copies can outlive the session. Avoid sending cheque images or scan results to analytics, logs or crash reports.
 
-### Missing MICR line
+### Build locally
 
-If no recognisable line is found, the Android demo shows **No MICR code found**
-and offers a retry or manual crop. The API returns `status: "unreadable"`,
-empty raw text and groups, a null layout and the same message. The E-13B
-reader requires control marks and a plausible digit run. Crops that exclude
-the symbols may be rejected. CMC-7 uses its separate stroke detector.
-
-### Live camera guidance in 0.5.2
-
-The Android demo checks the centre guide on a background thread. It reads
-the luminance plane of one preview frame at a time and requests the next
-frame after a 240 ms delay. Three consecutive unreadable frames trigger
-“No MICR code found”. Partial and detected results update the status pill.
-Preview results never enter scan history. Use the circular camera button
-for a full-resolution read. Camera controls have accessible names.
-
-## Android demo build
-
-From the repository root, run: bash build-apk.sh
-It creates OpenMICR.apk in the repository root. It needs JDK 17, Android SDK platform 36 and build tools 36.0.0, Android NDK 27.1.12297006, zip, and ANDROID_HOME set. To install on a connected device: adb install -r OpenMICR.apk. This is a test signed build.
-
-## Tests
+From the repository root, use JDK 17, Android SDK platform 36, Build Tools 36.0.0, NDK 27.1.12297006 and `zip`. Set `ANDROID_HOME` to your SDK directory. The script produces a test-signed `OpenMICR.apk`.
 
 ```sh
-npm test
+bash build-apk.sh
+adb install -r OpenMICR.apk
 ```
 
-The suite covers the C++ recognition fixtures, layout and field parsing, and the JavaScript API wrapper. The iOS module was compiled for the simulator. It was not tested on a physical iOS device in a host app during that build. Run device checks before release.
+## Development and evaluation
 
-## Training and evaluation
+Run `npm test` with Node.js, Bash and a C++17 compiler. The suite covers recognition fixtures, field parsing and the JavaScript wrapper. Test camera capture, picker access and native integration separately on your target devices.
 
-To reproduce training and synthetic measurements, run on macOS with Swift, AppKit, sips, and a C++17 compiler: bash training/rebuild.sh, then npm test, then bash build-apk.sh. The training script retrains the classifier and rewrites cpp/weights.hpp. No dataset is bundled in the npm package.
+To reproduce the synthetic evaluation on macOS, run `bash training/rebuild.sh` with Swift, AppKit, `sips` and a C++17 compiler. **This retrains the classifier and overwrites [cpp/weights.hpp](cpp/weights.hpp).** Review the changes and rerun the tests before packaging.
 
-Project code is MIT licensed. Third party training assets keep their own licences. GnuMICR is a GPL training input obtained separately, its font binary is not bundled. E-13B font is SIL OFL 1.1. Doubango tesseractMICR is BSD-3-Clause.
+Synthetic recognition results do not establish real-world accuracy. For a deployment, measure exact line matches, individual field matches and unreadable rates on authorised photos from different banks and devices. Keep evaluation images separate from training inputs.
+
+[Report an issue](https://github.com/Roshankrsoni/react-native-check-scan-micr/issues) with the package version, device, OS, selected format and a fictional reproduction. Keep real cheque photos and customer details private.
 
 ## License
 
-MIT.
-
-## Links
-
-- Repo: https://github.com/Roshankrsoni/react-native-check-scan-micr
-- Issues: https://github.com/Roshankrsoni/react-native-check-scan-micr/issues
-- Demo release: https://github.com/Roshankrsoni/react-native-check-scan-micr/releases/tag/v0.4.1
+Project code is available under the [MIT License](LICENSE). Third-party training assets retain their own licences. GnuMICR is a separately obtained GPL training input. Its font binary is excluded from the npm package. The E-13B font uses SIL OFL 1.1, and Doubango tesseractMICR uses BSD-3-Clause.
