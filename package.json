@@ -1,11 +1,14 @@
 {
-  "name":"react-native-openmicr",
-  "version":"0.4.1",
-  "description":"Experimental offline MICR line recognition for React Native",
-  "license":"MIT",
-  "main":"index.js",
-  "types":"index.d.ts",
-  "files":["android/src","android/build.gradle","android/CMakeLists.txt","android/consumer-rules.pro","cpp","ios","OpenMicr.podspec","index.js","index.d.ts"],
-  "peerDependencies":{"react-native":">=0.76"},
-  "scripts":{"test":"bash tests/run.sh"}
+  "name": "react-native-check-scan-micr",
+  "version": "0.4.1",
+  "description": "Free offline MICR check scanner for React Native",
+  "keywords": ["react-native", "micr", "check-scanner", "cheque-scanner", "micr-scanner", "check-scan", "bank", "routing-number", "android", "ios"],
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "repository": {"type": "git", "url": "https://github.com/Roshankrsoni/MICR-scanner.git"},
+  "homepage": "https://github.com/Roshankrsoni/MICR-scanner#readme",
+  "files": ["android/src", "android/build.gradle", "android/CMakeLists.txt", "android/consumer-rules.pro", "cpp", "ios", "OpenMicr.podspec", "index.js", "index.d.ts"],
+  "peerDependencies": {"react-native": ">=0.76"},
+  "scripts": {"test": "bash tests/run.sh"}
 }
