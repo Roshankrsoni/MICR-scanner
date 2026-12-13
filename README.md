@@ -175,6 +175,6 @@ MIT.
 
 ## Links
 
-- Repo: https://github.com/Roshankrsoni/MICR-scanner
-- Issues: https://github.com/Roshankrsoni/MICR-scanner/issues
-- Demo release: https://github.com/Roshankrsoni/MICR-scanner/releases/tag/v0.4.1
+- Repo: https://github.com/Roshankrsoni/react-native-check-scan-micr
+- Issues: https://github.com/Roshankrsoni/react-native-check-scan-micr/issues
+- Demo release: https://github.com/Roshankrsoni/react-native-check-scan-micr/releases/tag/v0.4.1
