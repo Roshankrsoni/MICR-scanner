@@ -1,5 +1,9 @@
 # react-native-check-scan-micr
 
+[![npm version](https://img.shields.io/npm/v/react-native-check-scan-micr.svg)](https://www.npmjs.com/package/react-native-check-scan-micr)
+[![npm downloads](https://img.shields.io/npm/dm/react-native-check-scan-micr.svg)](https://www.npmjs.com/package/react-native-check-scan-micr)
+[![License: MIT](https://img.shields.io/npm/l/react-native-check-scan-micr.svg)](https://www.npmjs.com/package/react-native-check-scan-micr)
+
 **Read the MICR line from a cheque photo on Android and iOS, entirely on device.** Pass a local image URI to `scanMICR` to get the recognised line, digit groups and any fields the parser can identify.
 
 [Quick start](#quick-start) · [API](#api) · [Cheque formats](#cheque-formats) · [Troubleshooting](#troubleshooting) · [Android demo](#android-demo) · [Releases](https://github.com/Roshankrsoni/react-native-check-scan-micr/releases)
