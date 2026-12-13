@@ -1,8 +1,12 @@
+export type CheckType = 'USACheck'|'CANCheck'|'INDCheck'|'AUSCheck'|'FRACheck'|'ISRCheck'|'UAECheck'|'KWTCheck';
 export type ScanResult = {
  raw: string;
+ message?: string;
  groups: string[];
  status: 'review' | 'partial' | 'unreadable';
- layout: 'US' | 'CA' | 'IN' | null;
+ layout: 'US' | 'CA' | 'IN' | 'AU' | 'FR' | 'IL' | 'KW' | 'AE' | null;
+ checkType?: CheckType; layoutSource?: 'inferred'|'selected';
+ sortCode?: string; bsb?: string; bankZone?: string; accountZone?: string;
  routingNumber?: string;
  routingChecksumValid?: boolean;
  cityCode?: string;
@@ -19,4 +23,4 @@ export type ScanResult = {
  micrCode?: string;
  transactionCode?: string;
 };
-export function scanMICR(uri: string): Promise<ScanResult>;
+export function scanMICR(uri: string, checkType?: CheckType | 'auto'): Promise<ScanResult>;

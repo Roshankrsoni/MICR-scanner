@@ -203,6 +203,20 @@ inline Result detect(const unsigned char* p,int w,int h,int threshold,Geometry* 
    double n=chosen.size(),m=(sxy-sx*sy/n)/std::max(1.,sxx-sx*sx/n);
    *geometry={m,(sy-m*sx)/n,int(sh/n+.5)};
  }
+ // A transit mark has a short left stem and two stacked blocks.
+ // Only release a stem to the gap decoder when the blocks are present.
+ if(chosen.size()>=5){
+   std::vector<int> heights;
+   for(auto g:chosen)heights.push_back(g.h);
+   std::sort(heights.begin(),heights.end());
+   int size=heights[heights.size()/2];
+   chosen.erase(std::remove_if(chosen.begin(),chosen.end(),[&](Glyph g){
+     if(g.token!='1'||g.h>size*.83||g.w>size*.39)return false;
+     Glyph ref=g;
+     ref.y-=(size-g.h)/2;ref.h=size;
+     return symbol(ink,w,h,g.x,g.x+size,ref)=='T';
+   }),chosen.end());
+ }
  best.raw=combine(chosen,ink,w,h);
  return best;
 }

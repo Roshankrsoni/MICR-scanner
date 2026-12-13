@@ -1,6 +1,6 @@
 #import <React/RCTBridgeModule.h>
 #import <ImageIO/ImageIO.h>
-#include "../cpp/micr.hpp"
+#include "../cpp/reader.hpp"
 #include "../cpp/fields.hpp"
 
 @interface OpenMicr : NSObject <RCTBridgeModule>
@@ -8,7 +8,7 @@
 @implementation OpenMicr
 RCT_EXPORT_MODULE(OpenMicr)
 + (BOOL)requiresMainQueueSetup { return NO; }
-RCT_EXPORT_METHOD(readLine:(NSString *)uri resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject) {
+RCT_EXPORT_METHOD(readLine:(NSString *)uri hint:(NSString *)hint resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject) {
   NSURL *url=[NSURL URLWithString:uri];
   if (!url.isFileURL || url.host.length) { reject(@"E_IMAGE",@"Expected a local file",nil); return; }
   CGImageSourceRef source=CGImageSourceCreateWithURL((__bridge CFURLRef)url,nullptr);
@@ -27,9 +27,9 @@ RCT_EXPORT_METHOD(readLine:(NSString *)uri resolve:(RCTPromiseResolveBlock)resol
   CGContextDrawImage(ctx,CGRectMake(0,0,w,h),image);
   CGContextRelease(ctx);
   CGImageRelease(image);
-  auto result=micr::scan(pixels.data(),w,h);
-  result.raw=micr::fields(result.raw);
-  
-  resolve([NSString stringWithUTF8String:result.raw.c_str()]);
+  auto result=micr::readImage(pixels.data(),w,h,hint.UTF8String ?: "");
+
+
+  resolve([NSString stringWithUTF8String:result.c_str()]);
 }
 @end

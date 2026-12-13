@@ -12,7 +12,7 @@ inline bool aba(const std::string& s){
  return sum%10==0;
 }
 // The decoder's alphabet is restricted to numeric ASCII, controls and '?'.
-inline std::string fields(std::string raw){
+inline std::string fields(std::string raw,std::string hint=""){
  std::vector<std::string> g;
  std::string cur;
  for(char& c:raw){
@@ -34,7 +34,24 @@ inline std::string fields(std::string raw){
    add("amountField",g.back());g.pop_back();
  }
  const size_t n=g.size();
- if(n>=3&&g[0].size()>=3&&g[0].size()<=6&&g[1].size()==5&&g[2].size()==3){
+ if(hint=="FR"||hint=="AU"||hint=="IL"||hint=="KW"||hint=="AE"){
+   country=hint;
+   if(n)status="partial";
+   if(hint=="FR"&&n==3&&g[0].size()==7&&g[1].size()==12&&g[2].size()==12){
+     add("chequeNumber",g[0]);add("bankZone",g[1]);add("accountZone",g[2]);
+   }else if(hint=="AU"&&n>=3){
+     bool split=n>=4&&g[1].size()==3&&g[2].size()==3;
+     if(split||g[1].size()==6){
+       add("chequeNumber",g[0]);add("bsb",split?g[1]+g[2]:g[1]);
+       add("accountNumber",g[split?3:2]);
+       if(n>(split?4:3))add("transactionCode",g[split?4:3]);
+     }
+   }else if(hint=="IL"&&n==4&&g[1].size()==2&&g[2].size()==3){
+     add("chequeNumber",g[0]);add("bankCode",g[1]);add("branchCode",g[2]);add("accountNumber",g[3]);
+   }else if((hint=="KW"||hint=="AE")&&n==3&&g[0].size()<=8&&g[1].size()>=3&&g[2].size()>=6){
+     add("chequeNumber",g[0]);add("sortCode",g[1]);add("accountNumber",g[2]);
+   }
+ }else if(n>=3&&g[0].size()>=3&&g[0].size()<=6&&g[1].size()==5&&g[2].size()==3){
    country="CA";
    add("chequeNumber",g[0]);add("branchNumber",g[1]);add("institutionNumber",g[2]);
    add("transitNumber",g[1]+"-"+g[2]);
@@ -85,7 +102,15 @@ inline std::string fields(std::string raw){
      if(!valid)status="partial";
    }
  }
+ if(!hint.empty()&&country!=hint){
+   country=hint;values.clear();if(!raw.empty())status="partial";
+ }
  if(country.empty()&&!raw.empty())status="partial";
+ if(!country.empty()){
+   std::string type=country=="US"?"USA":country=="CA"?"CAN":country=="IN"?"IND":country=="AU"?"AUS":country=="IL"?"ISR":country=="KW"?"KWT":country=="AE"?"UAE":"FRA";
+   add("checkType",type+"Check");
+   add("layoutSource",hint.empty()?"inferred":"selected");
+ }
  return "{\"raw\":\""+raw+"\",\"groups\":"+groups+",\"status\":\""+status+
     "\",\"layout\":"+(country.empty()?"null":"\""+country+"\"")+values+"}";
 }

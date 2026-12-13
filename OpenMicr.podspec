@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'OpenMicr'
-  s.version = '0.4.1'
+  s.version = '0.5.3'
   s.summary = 'Free offline MICR check scanner for React Native'
   s.homepage = 'https://www.npmjs.com/package/react-native-check-scan-micr'
   s.license = { :type => 'MIT', :file => 'LICENSE' }

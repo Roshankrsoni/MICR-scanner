@@ -125,7 +125,7 @@ This is example output, not proof that a routing number or account is valid.
 - raw: recognized line, with control symbols and inferred spaces
 - groups: digit groups split around control symbols or spaces. Leading zeroes are kept
 - status: review, partial, or unreadable
-- layout: US, CA, IN, or null
+- layout: US, CA, IN, AU, FR, IL, KW, AE, or null
 - routingNumber: US routing number when found
 - routingChecksumValid: true if the US routing checksum maths passes. This does not validate the cheque or account
 - cityCode, bankCode, branchCode: parts of an Indian MICR code
@@ -141,14 +141,57 @@ Fields other than raw, groups, status, and layout are optional. See index.d.ts f
 
 Control symbols in raw use these tokens: T is Transit, A is Amount, U is On-us, D is Dash.
 
+### Choosing a format
+
+Use `scanMICR(imageUri, 'AUSCheck')` to select a profile. The default is
+`auto`. Rebuild the native modules alongside the JS update because the
+readLine bridge signature changed. The new optional fields are documented
+in index.d.ts. A selected country is a hint supplied by the caller.
+
+| Profile | Recognition scope |
+|---|---|
+| USACheck, CANCheck, INDCheck | Existing E-13B heuristics, automatic or selected |
+| FRACheck | Experimental CMC-7 for straight, high contrast 7 / 12 / 12 digit zones. Select France for partial reads. Spaces represent separators. |
+| AUSCheck | Select Australia for cheque, six-digit BSB, account and optional transaction code |
+| ISRCheck | Select Israel for a cheque, two-digit bank, three-digit branch and account in separate groups |
+| KWTCheck, UAECheck | Select the country for tentative serial, sort and account groups in that order |
+
+The five experimental profiles return partial results. A matched length alone
+cannot establish a bank's field order. They have no measured real-world accuracy
+or formal standards certification. Reference materials include
+[AusPayNet MICR specifications](https://auspaynet.com.au/sites/default/files/2017-10/MICR%20Technical%20Specifications.pdf),
+[Bank of Israel clearing specifications](https://boi.org.il/media/hggbbc3r/513.pdf)
+and [Doubango CMC-7 examples](https://github.com/DoubangoTelecom/tesseractMICR/tree/master/datasets/cmc7).
+
 ## Demo
 
 Try it before you install it. The Android demo app has US, Canadian, and Indian sample images, camera capture, image picker, and an adjustable scan band.
 
 Download the demo APK from the v0.4.1 release:
-https://github.com/Roshankrsoni/MICR-scanner/releases/tag/v0.4.1
+https://github.com/Roshankrsoni/react-native-check-scan-micr/releases/tag/v0.4.1
 
 The demo asks for no internet permission. Use fictional samples only. Do not submit private cheque photos or customer account details.
+
+## Version 0.5.3
+
+The Android demo shows the full cheque above the JSON with Copy, Scan and Adjust controls below. History keeps JSON only. The reader checks short stems against adjacent transit blocks before accepting them as digits. When the initial E-13B scan finds no plausible line, it searches overlapping strips across the image. Small, blurred or rotated text can still require manual adjustment or a new photo.
+
+### Missing MICR line
+
+If no recognisable line is found, the Android demo shows **No MICR code found**
+and offers a retry or manual crop. The API returns `status: "unreadable"`,
+empty raw text and groups, a null layout and the same message. The E-13B
+reader requires control marks and a plausible digit run. Crops that exclude
+the symbols may be rejected. CMC-7 uses its separate stroke detector.
+
+### Live camera guidance in 0.5.2
+
+The Android demo checks the centre guide on a background thread. It reads
+the luminance plane of one preview frame at a time and requests the next
+frame after a 240 ms delay. Three consecutive unreadable frames trigger
+“No MICR code found”. Partial and detected results update the status pill.
+Preview results never enter scan history. Use the circular camera button
+for a full-resolution read. Camera controls have accessible names.
 
 ## Android demo build
 

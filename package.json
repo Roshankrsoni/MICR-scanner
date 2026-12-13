@@ -1,6 +1,6 @@
 {
   "name": "react-native-check-scan-micr",
-  "version": "0.4.1",
+  "version": "0.5.3",
   "description": "Free offline MICR check scanner for React Native",
   "keywords": ["react-native", "micr", "check-scanner", "cheque-scanner", "micr-scanner", "check-scan", "bank", "routing-number", "android", "ios"],
   "license": "MIT",
