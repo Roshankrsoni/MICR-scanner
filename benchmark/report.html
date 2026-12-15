@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMICR · Recognition benchmark</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw 5vw 10vh;background:#101011;color:#fafafa;font:16px/1.55 system-ui;max-width:1200px}a,small,b{color:#ff8758}small{font:600 14px monospace}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:clamp(38px,6vw,72px);line-height:1.05;letter-spacing:-.05em;margin:55px 0 20px}p{color:#bfbfc7;max-width:78ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0 36px}article,select{background:#1c1c20;border:1px solid #39393d;border-radius:14px;color:inherit;padding:20px}b{display:block;font-size:32px;letter-spacing:-1px}select{font:inherit;padding:9px 15px;margin:10px}div{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #353539;padding:11px}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:14px;color:#bebec5}h2{margin-top:36px;letter-spacing:-.04em}output{display:block;font-family:monospace;color:#ffe1d4;white-space:pre-wrap}
+</style>
+<header><strong>OpenMICR</strong><small id="version"></small></header>
+<h1 id="heading"></h1>
+<p id="intro"></p>
+<label>View results for <select id="filter"></select></label>
+<section id="cards" aria-live="polite"></section>
+<div><table><thead><tr><th>Group</th><th>Exact line</th><th>Detected</th><th>All fields</th><th>False positives</th><th>p50 / p95 (ms)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Field matches</h2><output id="fields"></output>
+<h2>Most frequent character errors</h2><output id="errors"></output>
+<h2>Reading the results</h2>
+<p>Exact matches include control symbols and leading zeros. Spaces are ignored. Missing reads count as misses. Character error rate counts insertions, substitutions and deletions per reference character. ∅ represents a missing or extra character.</p>
+<p>Detection requires a nonempty result. Field scoring includes only labelled fields. A partial scan can still match individual fields. A dash means no applicable labels. Timings cover one native auto read per image, excluding image decoding, camera and React Native overhead.</p>
+<a href="https://github.com/Roshankrsoni/react-native-check-scan-micr/tree/main/benchmark">Reproduce this benchmark ↗</a>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), pub=data.dataset==='synthetic';
+el('heading').textContent=pub?'Synthetic benchmark':'Private benchmark';
+el('version').textContent='v'+data.version+' / '+data.host;
+el('intro').textContent=pub?'30 synthetic strips, each tested in five conditions, plus three demo images and 12 negative controls. Eight original strips contain a single group with one control mark. The reader rejects those fragments by design. These repeated inputs cannot estimate real-world accuracy.':'Only aggregate results are included. Check the source and independence of your labels before interpreting these numbers.';
+const ratio=(a,b)=>b?a+' / '+b:'—';
+function summary(m){return [ratio(m.exact,m.lines),ratio(m.detected,m.positives),ratio(m.allFields,m.labelledForms),ratio(m.falsePositives,m.negatives),m.p50Ms+' / '+m.p95Ms]}
+for(const [label,m] of Object.entries(data.groups)){
+ el('filter').add(new Option(label,label));
+ const row=el('rows').insertRow();
+ for(const value of [label,...summary(m)])row.insertCell().textContent=value;
+}
+function update(){
+ const m=data.groups[el('filter').value], [exact,detected,fields,fp]=summary(m);
+ el('cards').replaceChildren();
+ for(const [key,value] of [['Exact line',exact],['Detected',detected],['Character error',m.characterErrorRate===null?'—':(100*m.characterErrorRate).toFixed(2)+'%'],['False positives',fp]]){
+  const card=document.createElement('article'),b=document.createElement('b');
+  b.textContent=value;card.append(key,b);el('cards').append(card);
+ }
+ el('fields').textContent=Object.entries(m.fields).map(([name,f])=>name+'   '+ratio(f.correct,f.tested)).join('\n')||'No fields labelled in this group.';
+ el('errors').textContent=Object.entries(m.errors).slice(0,12).map(([k,v])=>k+'  × '+v).join('     ')||(m.lines?'No errors.':'No line labels.');
+}
+el('filter').onchange=update;update();
+</script>
+</html>

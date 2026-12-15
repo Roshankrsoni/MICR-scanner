@@ -29,6 +29,13 @@ jobs:
           node-version: 20
       - name: Run tests
         run: npm test
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Check synthetic MICR baseline
+        run: |
+          python3 -m pip install -r benchmark/requirements.txt
+          npm run benchmark
 
   android-demo:
     name: Build Android demo

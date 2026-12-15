@@ -155,6 +155,8 @@ adb install -r OpenMICR.apk
 
 Run `npm test` with Node.js, Bash and a C++17 compiler. The suite covers recognition fixtures, field parsing and the JavaScript wrapper. Test camera capture, picker access and native integration separately on your target devices.
 
+Run `npm run benchmark` after the [one-time setup](benchmark/README.md) to score the shipped reader without retraining. See the [interactive synthetic results](https://openmicr.vercel.app/benchmark.html) or use a private manifest of independently labelled photos. The report separates full-line matches, field matches, missed reads, false positives and native timing.
+
 To reproduce the synthetic evaluation on macOS, run `bash training/rebuild.sh` with Swift, AppKit, `sips` and a C++17 compiler. **This retrains the classifier and overwrites [cpp/weights.hpp](cpp/weights.hpp).** Review the changes and rerun the tests before packaging.
 
 Synthetic recognition results do not establish real-world accuracy. For a deployment, measure exact line matches, individual field matches and unreadable rates on authorised photos from different banks and devices. Keep evaluation images separate from training inputs.

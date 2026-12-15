@@ -1,0 +1,8 @@
+{
+  "All": {"lines":153,"exact":108,"detected":113,"negatives":12,"falsePositives":0,"labelledForms":3,"allFields":3},
+  "Original strips": {"lines":30,"exact":22},
+  "Rotated 3 degrees": {"lines":30,"exact":22},
+  "Blur 1.2 px": {"lines":30,"exact":17},
+  "Low contrast": {"lines":30,"exact":22},
+  "Half resolution": {"lines":30,"exact":22}
+}

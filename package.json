@@ -10,5 +10,8 @@
   "homepage": "https://github.com/Roshankrsoni/react-native-check-scan-micr#readme",
   "files": ["android/src", "android/build.gradle", "android/CMakeLists.txt", "android/consumer-rules.pro", "cpp", "ios", "OpenMicr.podspec", "index.js", "index.d.ts"],
   "peerDependencies": {"react-native": ">=0.76"},
-  "scripts": {"test": "bash tests/run.sh"}
+  "scripts": {
+    "test": "bash tests/run.sh",
+    "benchmark": "python3 benchmark/run.py"
+  }
 }
