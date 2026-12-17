@@ -3,6 +3,9 @@
 [![npm version](https://img.shields.io/npm/v/react-native-check-scan-micr.svg)](https://www.npmjs.com/package/react-native-check-scan-micr)
 [![npm downloads](https://img.shields.io/npm/dm/react-native-check-scan-micr.svg)](https://www.npmjs.com/package/react-native-check-scan-micr)
 [![License: MIT](https://img.shields.io/npm/l/react-native-check-scan-micr.svg)](https://www.npmjs.com/package/react-native-check-scan-micr)
+[![Product Hunt](https://img.shields.io/badge/Product%20Hunt-OpenMICR-DA552F?logo=producthunt&logoColor=white)](https://www.producthunt.com/products/openmicr)
+[![React Native Directory](https://img.shields.io/badge/React%20Native%20Directory-Listed-61DAFB?logo=react&logoColor=white)](https://reactnative.directory/package/react-native-check-scan-micr)
+[![DevHunt](https://img.shields.io/badge/DevHunt-OpenMICR-FFFF00)](https://devhunt.org/tool/openmicr)
 
 **Read the MICR line from a cheque photo on Android and iOS, entirely on device.** Pass a local image URI to `scanMICR` to get the recognised line, digit groups and any fields the parser can identify.
 
